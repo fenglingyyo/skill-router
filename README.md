@@ -1,78 +1,153 @@
-# Skill Router
+# Skill Router 2.0
 
-Codex 全局技能导航器。根据当前任务动态发现并选择已安装的 Skills，在复杂任务中组合互补的工作流程，帮助用户减少手动查找技能的时间。
+**让 AI 自己找到合适的 Skills。**
+
+当前版本 **v2.0**
+
+Skill Router 是一个轻量级、跨平台的 AI 技能导航器，帮助你解决安装了很多 Skills，却不知道该用哪个的问题。它能够根据任务选择已有技能、组合多个技能，并在缺少所需能力时寻找新的技能。
 
 ## 核心功能
 
-| 功能 | 说明 |
+| 功能 | 有什么用 |
 | --- | --- |
-| 动态发现 | 每次调用时检查当前技能清单、安装来源及可用状态，新安装的技能无需手动登记 |
-| 能力匹配 | 根据技能的实际用途、适用范围、输入与输出选择最合适的技能 |
-| 任务拆解 | 将复杂任务拆分为有明确目标的子任务，按需匹配互补技能 |
-| 多技能协作 | 按依赖顺序执行工作流程，传递中间结果，并根据执行结果动态调整后续调用 |
-| 去重与冲突检查 | 识别重名、功能重叠及适用范围冲突的技能，选择与当前任务最匹配的工作流程 |
-| 结果透明 | 说明所用技能及其贡献，区分已执行、候选和需要手动调用的技能 |
+| 自动识别环境 | 根据当前使用的 AI 工具查找技能 |
+| 本机技能优先 | 已安装合适的技能时，直接使用 |
+| 联网寻找技能 | 本机缺少相关能力时，寻找适合任务的新技能 |
+| 安装前确认 | 给出技能名称、用途和链接，由你决定是否安装 |
+| 多技能协作 | 把复杂任务拆成几步，选择合适的技能依次完成 |
+| 智能去重 | 避免重复调用功能相近的技能 |
+| 轻量匹配 | 简单问题直接处理，减少不必要的 Token 消耗 |
 
-## 使用方法
+## 版本更新记录
 
-在 Codex 对话中输入 `$skill-router`，随后描述你的任务。
+### v2.0 — 跨平台与新技能发现
+
+相较 v1.0，本次更新增加并改善了以下功能。
+
+- 支持识别不同 AI 运行环境，按各平台的技能清单、安装目录和调用方式匹配技能。
+- 本机缺少相关技能时，可以联网查找合适的技能，并提供可访问的来源链接。
+- 用简单直白的语言说明新技能能做什么，询问用户是否需要安装。
+- 得到用户同意后，才部署并验证新技能，然后继续完成任务。
+- 简单问题采用轻量匹配，减少不必要的目录扫描和上下文消耗。
+- 保留 v1.0 的任务拆解、多技能协作、动态调整和去重功能。
+
+### v1.0 — 初始稳定版
+
+面向 Codex 的技能导航器，支持动态识别本机已安装技能、按任务匹配、组合执行、避免重复调用以及主动调用模式。
+
+## 怎么使用
+
+在 Codex 中输入 `$skill-router`，加上你想完成的任务即可。其他平台可通过其技能选择器或支持的斜杠命令调用。
 
 ```text
-$skill-router 帮我评估这个科研选题，分析创新性和可行性。
-$skill-router 帮我定位并修复代码中的错误，检查修改后的实现。
-$skill-router 润色这段英文科研文本，并生成可编辑的 Word 文档。
-$skill-router 列出我安装的技能，按来源整理并用中文说明用途。
+$skill-router 帮我评估这个科研选题。
+$skill-router 帮我检查并修复项目代码。
+$skill-router 帮我设计一个电路图。
+$skill-router 润色论文，并输出可编辑的 Word 文档。
 ```
 
-导航器会按照任务目标、技能能力和执行成本进行匹配。单个技能能够完整覆盖任务时会优先使用它。需要多种独立能力时，将按照合理的顺序组合技能。简单问题也可以由 Codex 直接完成。
+你无需记住每个技能的名字。导航器会根据任务告诉你使用了什么技能，以及它能帮你做什么。
+
+## 工作流程
+
+```mermaid
+flowchart TD
+    A[描述任务] --> B[检查当前 AI 和已安装技能]
+    B --> C{已有合适技能?}
+    C -->|有| D[选择并执行合适技能]
+    C -->|缺少所需能力| E[联网寻找新技能]
+    C -->|无需专门技能| F[直接完成任务]
+    E --> G[给出名称、用途和链接]
+    G --> H{是否安装?}
+    H -->|同意| I[安装并验证技能]
+    I --> D
+    H -->|暂不安装| F
+    D --> J[检查结果并交付]
+    F --> J
+```
+
+### 已有技能
+
+> 帮我润色英文科研段落，再生成 Word 文档。
+
+Skill Router 可以组合论文润色技能与 Word 文档技能，先处理英文，再生成文件。
+
+### 缺少技能
+
+> 帮我设计一个电路图。
+
+可能收到这样的推荐：
+
+- **技能** `circuit-diagram`
+- **用途** 根据描述绘制电路原理图，并导出图片。
+- **链接** [GitHub 仓库](https://github.com/bonanyan/circuit-diagram)
+- **安装要求** Python 和 SchemDraw。
+
+> 你需要安装这个技能吗？
+
+确认后，导航器才会根据当前 AI 平台的安装方式进行部署。
+
+## 支持的 AI 平台
+
+Skill Router 基于 [Agent Skills 开放标准](https://agentskills.io)，针对以下平台提供发现与调用规则。
+
+| 平台 | 常用全局技能目录或发现方式 |
+| --- | --- |
+| Codex | `~/.codex/skills/` |
+| Claude Code | `~/.claude/skills/` |
+| Cursor | `~/.cursor/skills/` |
+| Gemini CLI | `~/.gemini/skills/` |
+| Grok Build | 原生技能清单及兼容技能目录 |
+| GitHub Copilot | `~/.copilot/skills/` |
+| DeepSeek Harness | `~/.dsh/skills/` |
+| WorkBuddy / CodeBuddy | `~/.codebuddy/skills/` 或平台技能管理器 |
+| 豆包 Agent | 平台提供的技能清单和导入机制 |
+| 其他兼容平台 | 平台原生技能发现方式 |
+
+Codex 已完成本机验证。其他平台的规则依据公开文档适配，实际可用能力取决于平台版本、安装状态和权限。Antigravity 等支持 Agent Skills 的工具也可尝试使用通用发现机制。
 
 ## 安装
 
-将仓库克隆到本地后，把 `SKILL.md` 和 `agents/openai.yaml` 复制到 Codex 用户级技能目录中的 `skill-router` 文件夹。
-
-Windows PowerShell 示例：
-
-```powershell
+```bash
 git clone https://github.com/fenglingyyo/skill-router.git
-Set-Location skill-router
-
-$codexDir = if ($env:CODEX_HOME) { $env:CODEX_HOME } else { Join-Path $env:USERPROFILE '.codex' }
-$skillDir = Join-Path $codexDir 'skills/skill-router'
-New-Item -ItemType Directory -Path (Join-Path $skillDir 'agents') -Force | Out-Null
-Copy-Item -LiteralPath '.\SKILL.md' -Destination (Join-Path $skillDir 'SKILL.md')
-Copy-Item -LiteralPath '.\agents\openai.yaml' -Destination (Join-Path $skillDir 'agents/openai.yaml')
 ```
 
-当前仓库为私有仓库，克隆需要拥有访问权限的 GitHub 账号。安装完成后，新建 Codex 对话并使用 `$skill-router` 即可。
+将 `SKILL.md` 放到对应平台的 `skill-router` 技能文件夹。Codex 用户同时复制 `agents/openai.yaml`。
 
-## 调用策略
+例如，Windows 的 Codex 安装位置通常为：
 
-`agents/openai.yaml` 将导航器配置为显式调用模式。普通提问遵循 Codex 自身的技能调用策略，输入 `$skill-router` 才会启动导航流程。
-
-如需让额外安装的第三方 Skills 也仅在主动请求或通过导航器时调用，可在 Codex 用户级 `AGENTS.md` 中加入以下偏好配置。
-
-```markdown
-- Codex built-in, system, and first-party plugin skills may be used automatically.
-- User-installed standalone skills and third-party plugin skills require an explicit request or invocation of skill-router.
-- When skill-router is explicitly invoked, select suitable installed skills while respecting their invocation policies and permissions.
+```text
+%USERPROFILE%\.codex\skills\skill-router\
+├── SKILL.md
+└── agents/
+    └── openai.yaml
 ```
+
+安装后新建对话，通过 `$skill-router` 主动调用。其他平台使用各自的技能调用方式。
+
+## 调用和安装策略
+
+- Skill Router 默认采用主动调用模式，普通问答可直接交给 AI 处理。
+- 本机已有合适技能时，优先使用已有技能。
+- 仅在确实需要额外技能时查找外部来源。
+- 推荐新技能时尽量用简单、直白的语言说明用途。
+- 下载、安装、启用新技能之前，需要得到用户明确同意。
+- 新安装的技能在后续调用时会重新发现，无需维护固定技能清单。
 
 ## 仓库结构
 
 ```text
 skill-router/
-├── SKILL.md           # 技能发现、匹配、组合及执行规则
+├── SKILL.md            # 核心匹配、搜索和执行规则
 ├── agents/
-│   └── openai.yaml    # 界面描述和显式调用策略
+│   └── openai.yaml     # Codex 界面与调用配置
 └── README.md
 ```
 
-## 更新与管理
+## 更新
 
-在已完成 GitHub 认证的克隆仓库中，可使用 `git pull` 获取最新版本，再将两个技能文件同步到 Codex 用户级技能目录。后续调整导航规则主要编辑 `SKILL.md`，调用策略在 `agents/openai.yaml` 中维护。
+更新仓库后，将新版 `SKILL.md` 同步到已安装的技能目录。Skill Router 每次运行时都会根据当前环境重新识别可用技能。
 
-新增、升级或卸载其他 Skills 时，导航器会在下次调用时根据当前可用技能重新匹配，无需随之修改 Skill Router。
+---
 
-## 使用边界
-
-Skill Router 尊重各技能的调用权限及前置条件。遇到只有手动调用的技能、缺少专业技能或研究参数不完整的任务，会提供适用的替代流程或指出具体所需信息，并尽可能继续完成已明确的任务。
+**一个入口，让不同的 Skills 一起帮你完成任务。**
